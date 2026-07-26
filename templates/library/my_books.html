@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}My Borrowed Books - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6);">
+    <h1 class="content-header">My Dashboard</h1>
+    <a href="{% url 'profile_edit' %}" class="btn btn-secondary">Edit Profile</a>
+</div>
+
+{% if total_fines > 0 %}
+<div  style="padding: 1.5rem; border-left: 4px solid var(--danger); margin-bottom: 2rem; background-color: var(--danger-bg); display: flex; align-items: center; justify-content: space-between;">
+    <div>
+        <h3 style="color: var(--danger); font-weight: 600; margin-bottom: 0.25rem;">You have unpaid fines</h3>
+        <p style="color: var(--danger); opacity: 0.9; font-size: 0.875rem;">Please pay your outstanding balance to resume borrowing books.</p>
+        <div style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--danger); opacity: 0.8;">
+            Breakdown: ${{ total_base_fines|floatformat:2 }} Late Fees | ${{ total_lost_fees|floatformat:2 }} Lost Fees
+        </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 1rem;">
+        <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">
+            ${{ total_fines|floatformat:2 }}
+        </div>
+        <form action="{% url 'stripe_checkout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary" style="background-color: var(--danger); border-color: var(--danger);">Pay with Stripe</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+    <!-- LEFT COLUMN: Main Content -->
+    <div style="display: flex; flex-direction: column; gap: 2rem; grid-column: 1 / span 2;">
+        
+        <!-- Currently Borrowed -->
+        <section>
+            <h2 style="font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-4);">Currently Borrowed</h2>
+            
+            {% if borrow_records %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+                    {% for record in borrow_records %}
+                        <div  style="padding: 1.5rem; display: flex; gap: 1rem; position: relative;">
+                            <div style="width: 80px; height: 120px; border-radius: var(--radius-sm); overflow: hidden; background-color: var(--bg-app); flex-shrink: 0; box-shadow: var(--shadow-border);">
+                                {% if record.book.cover_image %}
+                                    <img src="{{ record.book.cover_image.url }}" alt="{{ record.book.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% endif %}
+                            </div>
+                            <div style="display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1;">
+                                <div>
+                                    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem;">
+                                        <a href="{% url 'book_detail' record.book.pk %}">{{ record.book.title }}</a>
+                                    </h3>
+                                    <div style="font-size: var(--text-sm); color: var(--text-secondary);">{{ record.book.author }}</div>
+                                </div>
+                                <div style="margin-top: 1rem;">
+                                    <div style="font-size: var(--text-xs); color: var(--text-secondary); margin-bottom: 0.25rem;">Due Date</div>
+                                    <div style="font-weight: 500; font-size: var(--text-sm); {% if record.due_date < today %}color: var(--danger);{% endif %}">
+                                        {{ record.due_date }}
+                                        {% if record.due_date < today %}
+                                            <span class="badge badge-red" style="margin-left: 0.25rem; font-size: 0.6rem;">OVERDUE</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                                    <a href="{% url 'read_book' record.book.pk %}" class="btn btn-secondary" style="flex: 1; padding: 0.25rem; font-size: var(--text-xs); text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center;">Read Now</a>
+                                    <form method="post" action="{% url 'book_renew' record.book.pk %}" style="flex: 1;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline" style="width: 100%; padding: 0.25rem; font-size: var(--text-xs);">Renew</button>
+                                    </form>
+                                    <form method="post" action="{% url 'book_return' record.book.pk %}" style="flex: 1;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.25rem; font-size: var(--text-xs);">Return</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state" style="margin-bottom: var(--space-4);">
+                    <h3 style="font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-2);">You haven't borrowed any books</h3>
+                    <p style="margin-bottom: var(--space-5);">Discover your next great read in our catalog.</p>
+                    <a href="{% url 'book_list' %}" class="btn btn-primary">Browse Catalog</a>
+                </div>
+            {% endif %}
+        </section>
+        
+        <!-- Reading History -->
+        <section>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                <h2 style="font-size: var(--text-lg); font-weight: 600;">Reading History</h2>
+                <form method="post" action="{% url 'privacy_toggle' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline" style="font-size: var(--text-xs); padding: 0.25rem 0.5rem;">
+                        {% if keep_history %}Disable History{% else %}Enable History{% endif %}
+                    </button>
+                </form>
+            </div>
+
+            {% if not keep_history %}
+                <div class="empty-state">
+                    <p>Your reading history is currently private.</p>
+                </div>
+            {% elif reading_history %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Book</th>
+                                <th>Borrowed On</th>
+                                <th>Returned On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in reading_history %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'book_detail' record.book.pk %}" style="font-weight: 500;">{{ record.book.title }}</a>
+                                </td>
+                                <td>{{ record.borrow_date }}</td>
+                                <td>{{ record.return_date }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p>No reading history found.</p>
+                </div>
+            {% endif %}
+        </section>
+        
+    </div>
+
+    <!-- RIGHT COLUMN: Sidebar -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Reading Goal -->
+        {% if reading_goal %}
+        <div  style="padding: 1.5rem;">
+            <h2 style="font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-4);">Reading Goal ({{ reading_goal.year }})</h2>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: 500; font-size: var(--text-sm);">{{ books_read }} / {{ reading_goal.target_books }} Books Read</span>
+                <span style="font-weight: bold; color: var(--primary); font-size: var(--text-sm);">{{ goal_progress }}%</span>
+            </div>
+            <div style="width: 100%; height: 8px; background-color: var(--border-color); border-radius: var(--radius-full); overflow: hidden; margin-bottom: 1rem;">
+                <div style="height: 100%; width: {{ goal_progress }}%; background-color: var(--primary); border-radius: var(--radius-full); transition: width 0.5s ease-out;"></div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">
+                {% if goal_progress >= 100 %}
+                    Congratulations! You've reached your reading goal for the year! 🎉
+                {% else %}
+                    Keep it up! Read {{ remaining_books }} more books to reach your goal.
+                {% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Badges -->
+        <div  style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4);">
+                <h2 style="font-size: var(--text-lg); font-weight: 600; margin: 0;">Badges</h2>
+                <span style="color: var(--text-secondary); font-size: 0.8rem;">{{ user_badges.count }} Earned</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                {% for ub in user_badges %}
+                    <div title="{{ ub.badge.description }}" style="display: flex; align-items: center; gap: 0.5rem; background-color: var(--bg-app); padding: 0.25rem 0.75rem; border-radius: var(--radius-full); border: 1px solid var(--border-color); cursor: help;">
+                        <span style="font-size: 1rem;">{{ ub.badge.icon }}</span>
+                        <span style="font-weight: 500; font-size: 0.75rem;">{{ ub.badge.name }}</span>
+                    </div>
+                {% empty %}
+                    <p style="color: var(--text-secondary); font-size: 0.875rem;">You haven't earned any badges yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- GDPR Export -->
+        <div  style="padding: 1.5rem;">
+            <h2 style="font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-2);">Account Data</h2>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Download a copy of your library records in JSON format.</p>
+            <a href="{% url 'gdpr_export' %}" class="btn btn-outline" style="width: 100%; text-align: center;">Export Data</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

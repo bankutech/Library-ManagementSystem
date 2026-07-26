@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Barcodes - {{ book.title }}</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin: 2rem; }
+        .barcode-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 2rem; }
+        .barcode-item { border: 1px solid #ccc; padding: 1rem; border-radius: 8px; display: flex; flex-direction: column; align-items: center; width: 300px; max-width: 100%; box-sizing: border-box; }
+        .book-title { font-weight: bold; font-size: 0.875rem; margin-bottom: 0.5rem; text-align: center; }
+        .barcode { max-width: 100%; height: auto; display: block; }
+        
+        @media print {
+            .no-print { display: none; }
+            body { margin: 0; }
+            .barcode-item { border: none; page-break-inside: avoid; }
+        }
+    </style>
+    <!-- Include JsBarcode -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+</head>
+<body>
+    <div class="no-print">
+        <h1>Barcodes for {{ book.title }}</h1>
+        <button onclick="window.print()" style="padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px;">Print Barcodes</button>
+        <p>Ensure your printer is set up to print graphics.</p>
+    </div>
+
+    <div class="barcode-grid">
+        {% for copy in copies %}
+            <div class="barcode-item">
+                <div class="book-title">{{ book.title }} (Copy ID: {{ copy.id }})</div>
+                <svg class="barcode" jsbarcode-value="{{ copy.inventory_id }}" jsbarcode-textmargin="0" jsbarcode-fontoptions="bold"></svg>
+            </div>
+        {% empty %}
+            <p>No copies available for this book.</p>
+        {% endfor %}
+    </div>
+
+    <script>
+        // Initialize all barcodes
+        JsBarcode(".barcode").init();
+    </script>
+</body>
+</html>

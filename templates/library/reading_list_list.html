@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Public Reading Lists - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 class="content-header">Public Reading Lists</h1>
+    {% if user.is_authenticated %}
+        <a href="{% url 'reading_list_create' %}" class="btn btn-primary">Create New List</a>
+    {% endif %}
+</div>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% for list in reading_lists %}
+        <a href="{% url 'reading_list_detail' list.id %}"  style="padding: 1.5rem; text-decoration: none; color: inherit; display: block; transition: transform 0.2s ease, box-shadow 0.2s ease;">
+            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary);">{{ list.name }}</h3>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Curated by {{ list.user.username }}</p>
+            {% if list.description %}
+                <p style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ list.description }}</p>
+            {% endif %}
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="badge badge-gray">{{ list.books.count }} Books</span>
+            </div>
+        </a>
+    {% empty %}
+        <p style="color: var(--text-secondary); grid-column: 1 / -1; text-align: center; padding: 3rem;">No public reading lists available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

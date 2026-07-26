@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Profile - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="padding: 3rem; text-align: center; max-width: 800px; margin: 0 auto;">
+    {% if profile_user.profile.avatar %}
+        <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 1.5rem; border: 4px solid var(--bg-app);">
+    {% else %}
+        <div style="width: 120px; height: 120px; border-radius: 50%; background-color: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 3rem; margin: 0 auto 1.5rem auto; border: 4px solid var(--bg-app);">
+            {{ profile_user.username|make_list|first|upper }}
+        </div>
+    {% endif %}
+    
+    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">{{ profile_user.username }}</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Joined {{ profile_user.date_joined|date:"F Y" }}</p>
+
+    <div style="max-width: 600px; margin: 0 auto 2rem auto; color: var(--text-secondary); line-height: 1.6;">
+        {% if profile_user.profile.bio %}
+            <p>{{ profile_user.profile.bio }}</p>
+        {% else %}
+            <p style="font-style: italic; opacity: 0.7;">This user hasn't added a bio yet.</p>
+        {% endif %}
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem;">
+        <div style="text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary);">{{ followers_count }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Followers</div>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary);">{{ following_count }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Following</div>
+        </div>
+        {% if reading_streak %}
+        <div style="text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary);">{{ reading_streak.current_streak }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Day Streak 🔥</div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if user_badges %}
+    <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">Earned Badges</h3>
+        <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem;">
+            {% for ub in user_badges %}
+                <div title="{{ ub.badge.description }}" style="display: flex; align-items: center; gap: 0.5rem; background-color: var(--bg-app); padding: 0.25rem 0.75rem; border-radius: var(--radius-full); border: 1px solid var(--border-color); cursor: help;">
+                    <span style="font-size: 1rem;">{{ ub.badge.icon }}</span>
+                    <span style="font-weight: 500; font-size: 0.75rem;">{{ ub.badge.name }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated and user != profile_user %}
+        {% if is_following %}
+            <form method="post" action="{% url 'unfollow_user' profile_user.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary">Unfollow</button>
+            </form>
+        {% else %}
+            <form method="post" action="{% url 'follow_user' profile_user.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Follow</button>
+            </form>
+        {% endif %}
+    {% elif user == profile_user %}
+        <a href="{% url 'profile_edit' %}" class="btn btn-secondary">Edit Profile</a>
+    {% endif %}
+
+    {% if user.is_staff or user.is_superuser %}
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+            <form method="post" action="{% url 'suspend_user' profile_user.id %}" onsubmit="return confirm('Toggle suspension for {{ profile_user.username }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn {% if profile_user.is_active %}btn-danger{% else %}btn-secondary{% endif %}" style="width: 100%;">
+                    {% if profile_user.is_active %}Suspend User{% else %}Restore User{% endif %}
+                </button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+
+<div style="max-width: 800px; margin: 3rem auto;">
+    <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem;">Public Reading Lists</h2>
+    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+        {% for list in profile_user.reading_lists.all %}
+            {% if list.is_public %}
+                <a href="{% url 'reading_list_detail' list.id %}"  style="padding: 1.5rem; text-decoration: none; color: inherit; display: block;">
+                    <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary);">{{ list.name }}</h3>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                        <span class="badge badge-gray">{{ list.books.count }} Books</span>
+                    </div>
+                </a>
+            {% endif %}
+        {% empty %}
+            <p style="color: var(--text-secondary);">This user hasn't created any public reading lists yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

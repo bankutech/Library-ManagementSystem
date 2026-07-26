@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Resource - Library Management{% endblock %}
+
+{% block content %}
+<h2 class="content-header">Add Resource</h2>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    
+    {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}" class="form-label">
+                {{ field.label }} {% if field.field.required %}<span class="required">*</span>{% endif %}
+            </label>
+            
+            {% if field.name == 'isbn' %}
+                <div style="flex: 1; max-width: 400px; display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="{{ field.field.widget.input_type|default:'text' }}" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" style="flex: 1;" {% if field.value %}value="{{ field.value }}"{% endif %} placeholder="e.g. DL2109" required>
+                    <button type="button" id="fetch-isbn-btn" class="btn btn-outline" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Fetch Details</button>
+                </div>
+            {% elif field.name == 'category' %}
+                <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control">
+                    {% for choice in field.field.choices %}
+                        <option value="{{ choice.0 }}" {% if field.value|stringformat:"s" == choice.0|stringformat:"s" %}selected{% endif %}>{{ choice.1 }}</option>
+                    {% endfor %}
+                </select>
+                <div class="help-text" style="display: block; width: 100%;">(Example: Action and Adventure)</div>
+            {% else %}
+                {% if field.field.widget.input_type == 'file' %}
+                    <input type="file" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" style="border: none;">
+                {% else %}
+                    <input type="{{ field.field.widget.input_type|default:'text' }}" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" {% if field.value %}value="{{ field.value }}"{% endif %}>
+                {% endif %}
+            {% endif %}
+            
+            {% if field.errors %}
+                <div style="color: var(--danger); font-size: 0.75rem; font-weight: 500; margin-left: 1rem;">
+                    {{ field.errors|striptags }}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    
+    <div style="margin-top: 3rem; margin-left: 150px;">
+        <button type="submit" class="btn btn-primary" style="padding: 0.5rem 2rem;">
+            {% if form.instance.pk %}Save Changes{% else %}Add{% endif %}
+        </button>
+    </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const fetchBtn = document.getElementById('fetch-isbn-btn');
+    if (!fetchBtn) return;
+    
+    fetchBtn.addEventListener('click', async () => {
+        const isbnInput = document.getElementById('id_isbn');
+        const titleInput = document.getElementById('id_title');
+        const authorInput = document.getElementById('id_author');
+        const pubDateInput = document.getElementById('id_publication_date');
+        
+        const isbn = isbnInput.value.replace(/[^0-9X]/gi, '');
+        if (!isbn) {
+            alert('Please enter an ISBN/Barcode first.');
+            return;
+        }
+        
+        fetchBtn.textContent = 'Fetching...';
+        fetchBtn.disabled = true;
+        
+        try {
+            const response = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`);
+            const data = await response.json();
+            
+            if (data.totalItems > 0) {
+                const book = data.items[0].volumeInfo;
+                if (titleInput && book.title) titleInput.value = book.title;
+                if (authorInput && book.authors) authorInput.value = book.authors.join(', ');
+                if (pubDateInput && book.publishedDate) {
+                    if (book.publishedDate.length === 4) {
+                        pubDateInput.value = `${book.publishedDate}-01-01`;
+                    } else {
+                        pubDateInput.value = book.publishedDate;
+                    }
+                }
+            } else {
+                alert('No book found for this ISBN on Google Books.');
+            }
+        } catch (error) {
+            console.error('Error fetching book details:', error);
+            alert('Failed to fetch book details.');
+        } finally {
+            fetchBtn.textContent = 'Fetch Details';
+            fetchBtn.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

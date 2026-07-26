@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - LibrarySys{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'book_list' %}" class="btn btn-secondary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to Catalog
+    </a>
+</div>
+
+<div class="card" style="padding: 2.5rem; max-width: 900px; margin: 0 auto;">
+    
+    <div class="layout-book-detail">
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="card-image-wrapper" style="border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="card-image" style="view-transition-name: book-cover-{{ book.pk }};">
+            {% else %}
+                <div class="card-image-fallback" style="view-transition-name: book-cover-{{ book.pk }};">Cover Missing from Archive</div>
+            {% endif %}
+        </div>
+        
+        {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
+            <div style="display: flex; gap: 0.5rem; width: 100%;">
+                <form method="post" action="{% url 'book_borrow' book.id %}" style="flex: 1;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Borrow</button>
+                </form>
+                <form method="post" action="{% url 'book_waitlist' book.id %}" style="flex: 1;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline" style="width: 100%;">Join Waitlist</button>
+                </form>
+            </div>
+
+            {% if user_reading_lists %}
+            <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <label style="display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;">Add to Reading List</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <select id="reading_list_select" class="input-field" style="flex: 1;">
+                        <option value="">Select List...</option>
+                        {% for list in user_reading_lists %}
+                            <option value="{{ list.id }}">{{ list.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="button" class="btn btn-secondary" onclick="addToReadingList()">Add</button>
+                </div>
+                <script>
+                    function addToReadingList() {
+                        const listId = document.getElementById('reading_list_select').value;
+                        if (!listId) return;
+                        
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = `/lists/${listId}/add/{{ book.id }}/`;
+                        
+                        const csrfInput = document.createElement('input');
+                        csrfInput.type = 'hidden';
+                        csrfInput.name = 'csrfmiddlewaretoken';
+                        csrfInput.value = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                        form.appendChild(csrfInput);
+                        
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                </script>
+            </div>
+            {% else %}
+            <div style="margin-top: 1rem; text-align: center;">
+                <a href="{% url 'reading_list_create' %}" style="font-size: 0.875rem; color: var(--primary); text-decoration: none;">+ Create a Reading List</a>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div style="min-width: 0;">
+        <h1 style="font-size: 2.25rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 0.5rem;">{{ book.title }}</h1>
+        <p style="font-size: 1.25rem; color: var(--text-secondary); margin-bottom: 2.5rem;">by {{ book.author }}</p>
+        
+        <div class="grid-2-col" style="margin-bottom: 2.5rem;">
+            <div>
+                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.25rem;">ISBN</p>
+                <p style="font-family: monospace; font-size: 1rem;">{{ book.isbn }}</p>
+            </div>
+            <div>
+                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.25rem;">Published</p>
+                <p>{{ book.publication_date }}</p>
+            </div>
+            <div>
+                <p style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.25rem;">Status</p>
+                <span class="badge badge-green">Available Digitally</span>
+            </div>
+        </div>
+        
+        <div style="background-color: var(--bg-app); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 2.5rem;">
+            <h3 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);">Summary</h3>
+            <p style="color: var(--text-primary); font-size: 0.95rem; line-height: 1.6;">This is a beautiful edition of "{{ book.title }}" authored by {{ book.author }}. Please contact the library administrator for more information.</p>
+        </div>
+
+        <div>
+            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Digital Access</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">This book is available for digital 7-day rental. Borrow it now to instantly read in your browser.</p>
+        </div>
+    </div> <!-- Close right column -->
+    </div> <!-- Close layout-book-detail -->
+
+        <div style="margin-top: 3rem;">
+            <h2 style="font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-4);">Reviews & Ratings</h2>
+            
+
+            {% if user.is_authenticated %}
+                <div  style="padding: 2rem; margin-bottom: 2rem;">
+                    <h3 style="font-weight: 600; margin-bottom: 1rem;">Leave a Review</h3>
+                    <form method="post" action="{% url 'book_review' book.id %}">
+                        {% csrf_token %}
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="rating" class="form-label">Rating (1-5)</label>
+                            <select name="rating" id="rating" class="input-field" required>
+                                <option value="5">5 Stars</option>
+                                <option value="4">4 Stars</option>
+                                <option value="3">3 Stars</option>
+                                <option value="2">2 Stars</option>
+                                <option value="1">1 Star</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="review_text" class="form-label">Review (Optional)</label>
+                            <textarea name="review_text" id="review_text" class="input-field" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Confirm Action Review</button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <div class="reviews-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for review in book.reviews.all %}
+                    <div  style="padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                {% if review.user.profile.avatar %}
+                                    <img src="{{ review.user.profile.avatar.url }}" alt="{{ review.user.username }}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background-color: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                        {{ review.user.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                                <span style="font-weight: 600;">{{ review.user.username }}</span>
+                            </div>
+                            <div style="color: var(--primary); font-weight: bold;">
+                                {{ review.rating }} / 5 Stars
+                            </div>
+                        </div>
+                        {% if review.review_text %}
+                            <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.5;">{{ review.review_text }}</p>
+                        {% endif %}
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <form method="post" action="{% url 'review_vote' review.id 'up' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">
+                                    👍 Upvote ({{ review.upvotes.count }})
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'review_vote' review.id 'down' %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.875rem;">
+                                    👎 Downvote ({{ review.downvotes.count }})
+                                </button>
+                            </form>
+                            <span style="font-size: 0.875rem; color: var(--text-muted);">Score: {{ review.score }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="color: var(--text-secondary);">No reviews yet. Be the first to review this book!</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if similar_books %}
+        <div style="margin-top: 3rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Similar Books</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.5rem;">
+                {% for sim_book in similar_books %}
+                <a href="{% url 'book_detail' sim_book.pk %}"  style="padding: 1rem; text-decoration: none;">
+                    <div style="aspect-ratio: 2/3; background-color: var(--bg-app); border-radius: var(--radius-sm); margin-bottom: 0.75rem; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--text-muted);">
+                        {% if sim_book.cover_image %}
+                            <img src="{{ sim_book.cover_image.url }}" alt="{{ sim_book.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            No Cover
+                        {% endif %}
+                    </div>
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin: 0 0 0.25rem 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ sim_book.title }}</h4>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">{{ sim_book.author }}</p>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if user.is_staff or user.is_superuser %}
+            <div style="margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--border-color);">
+                <h3 style="font-weight: 600; margin-bottom: 1.5rem; color: var(--danger);">Admin Controls</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="{% url 'book_update' book.pk %}" class="btn btn-secondary">Edit Book</a>
+                    <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger">Delete</a>
+                    <form method="post" action="{% url 'book_return' book.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary" onclick="return confirm('Confirm return for {{ book.title }}?');">Process Book Return</button>
+                    </form>
+                    <a href="{% url 'print_barcodes' book.id %}" target="_blank" class="btn btn-outline">Print Barcodes</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

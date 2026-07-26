@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Library Management{% endblock %}</title>
+    <meta name="description" content="Library Management System — search, borrow, and manage books.">
+    {% load static %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script>
+        (function() {
+            // Force dark tech theme
+            document.documentElement.setAttribute('data-theme', 'dark');
+            // Check for accessibility mode
+            if (localStorage.getItem('accessibility_mode') === 'true') {
+                document.documentElement.classList.add('accessibility-mode');
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="admin-layout">
+
+        <!-- TOP HEADER -->
+        <header class="admin-header">
+            <div class="header-left" style="display: flex; align-items: center;">
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+                <a href="{% url 'book_list' %}" class="header-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    Library Management
+                </a>
+            </div>
+
+            <div class="header-right">
+                <button onclick="toggleTheme()" class="header-icon" style="background:none;border:none;cursor:pointer;" aria-label="Toggle dark mode">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+                <button onclick="toggleEink()" class="header-icon" style="background:none;border:none;cursor:pointer;" aria-label="Toggle E-Ink Mode" title="Toggle E-Ink Mode (Grayscale)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="12" y2="14"></line></svg>
+                </button>
+                <button onclick="toggleAccessibility()" class="header-icon" style="background:none;border:none;cursor:pointer;margin-right:1rem;" aria-label="Toggle Accessibility Mode" title="Toggle Accessibility Mode (Dyslexic Font / High Contrast)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+                </button>
+                {% if user.is_authenticated %}
+                <div class="user-profile">
+                    <span>{{ user.username }}</span>
+                    <div class="user-avatar">{{ user.username|make_list|first|upper }}</div>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" style="color: white; text-decoration: none; font-weight: 500;">Log in</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- SIDEBAR OVERLAY -->
+        <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <nav>
+                <ul class="sidebar-menu">
+                    {% if user.is_authenticated and pinned_nav_items %}
+                    <li style="padding-top: 0.5rem;">
+                        <div class="sidebar-label">Pinned</div>
+                    </li>
+                    {% for pin in pinned_nav_items %}
+                    <li>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 1rem;">
+                            <a href="{% url pin.url_name %}" class="sidebar-item" style="flex: 1;">
+                                {% if pin.icon_svg %}{{ pin.icon_svg|safe }}{% else %}<svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle></svg>{% endif %}
+                                {{ pin.display_name }}
+                            </a>
+                            <button onclick="togglePin('{{ pin.url_name }}', '{{ pin.display_name }}')" class="btn-clear" style="padding: 0;" title="Unpin">📌</button>
+                        </div>
+                    </li>
+                    {% endfor %}
+                    <li style="padding-top: 0.5rem;">
+                        <div class="sidebar-label">All Items</div>
+                    </li>
+                    {% endif %}
+                    <li>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 1rem;">
+                            <a href="{% url 'book_list' %}" class="sidebar-item {% if request.resolver_match.url_name == 'book_list' %}active{% endif %}" style="flex: 1;">
+                                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                Search Books
+                            </a>
+                            {% if user.is_authenticated %}
+                            <button onclick="togglePin('book_list', 'Search Books')" class="btn-clear" style="padding: 0; opacity: {% if 'book_list' in pinned_url_names %}1{% else %}0.3{% endif %};">📌</button>
+                            {% endif %}
+                        </div>
+                    </li>
+
+                    {% if user.is_staff or user.is_superuser %}
+                    <li>
+                        <a href="{% url 'book_create' %}" class="sidebar-item {% if request.resolver_match.url_name == 'book_create' %}active{% endif %}">
+                            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                            Add Resource
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                    <li>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding-right: 1rem;">
+                            <a href="{% url 'my_books' %}" class="sidebar-item {% if request.resolver_match.url_name == 'my_books' %}active{% endif %}" style="flex: 1;">
+                                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                                My Books
+                            </a>
+                            <button onclick="togglePin('my_books', 'My Books')" class="btn-clear" style="padding: 0; opacity: {% if 'my_books' in pinned_url_names %}1{% else %}0.3{% endif %};">📌</button>
+                        </div>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'reading_list_list' %}" class="sidebar-item {% if 'reading_list' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                            Reading Lists
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'community_dashboard' %}" class="sidebar-item {% if request.resolver_match.url_name == 'community_dashboard' %}active{% endif %}">
+                            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            Community
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'notifications' %}" class="sidebar-item {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" style="position: relative;">
+                            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                            Notifications
+                            {% if unread_notifications_count > 0 %}
+                                <span class="badge badge-red" style="margin-left: auto;">{{ unread_notifications_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if user.is_staff or user.is_superuser %}
+                    <li style="padding-top: 0.5rem;">
+                        <div class="sidebar-label">Administration</div>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard' %}" class="sidebar-item {% if 'admin' in request.resolver_match.url_name %}active{% endif %}">
+                            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li style="padding-top: 0.5rem;">
+                        <div class="sidebar-label">Account</div>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li>
+                        <a href="{% url 'profile_edit' %}" class="sidebar-item {% if request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
+                            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            Profile
+                        </a>
+                    </li>
+                    <li>
+                        <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+                            {% csrf_token %}
+                            <button type="submit" class="sidebar-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; font-family: inherit;">
+                                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                Log Out
+                            </button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a href="{% url 'login' %}" class="sidebar-item">
+                            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                            Log In
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+            <div class="content-card">
+                {% if messages %}
+                    {% for message in messages %}
+                        {% if 'error' in message.tags or 'danger' in message.tags %}
+                            <div class="alert alert-error">{{ message }}</div>
+                        {% elif 'success' in message.tags %}
+                            <div class="alert alert-success">{{ message }}</div>
+                        {% elif 'warning' in message.tags %}
+                            <div class="alert alert-warning">{{ message }}</div>
+                        {% else %}
+                            <div class="alert alert-info">{{ message }}</div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleMobileMenu() {
+            const sidebar = document.querySelector('.admin-sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('open');
+            if (overlay) overlay.classList.toggle('open');
+        }
+
+        function togglePin(urlName, displayName) {
+            fetch("{% url 'toggle_pin' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: `url_name=${urlName}&display_name=${displayName}`
+            }).then(res => res.json()).then(data => {
+                location.reload();
+            });
+        }
+
+        function toggleTheme() {
+            // Theme toggle disabled in God Mode
+            console.log("God Mode engaged. Theme toggle disabled.");
+        }
+
+        function toggleAccessibility() {
+            const isAccessible = document.documentElement.classList.toggle('accessibility-mode');
+            localStorage.setItem('accessibility_mode', isAccessible);
+            if (isAccessible) {
+                document.documentElement.classList.remove('eink-mode');
+                localStorage.setItem('eink_mode', false);
+            }
+        }
+
+        function toggleEink() {
+            const isEink = document.documentElement.classList.toggle('eink-mode');
+            localStorage.setItem('eink_mode', isEink);
+            if (isEink) {
+                document.documentElement.classList.remove('accessibility-mode');
+                localStorage.setItem('accessibility_mode', false);
+            }
+        }
+    </script>
+    <script>
+        // Check for eink mode
+        if (localStorage.getItem('eink_mode') === 'true') {
+            document.documentElement.classList.add('eink-mode');
+        }
+        {% if user.is_authenticated %}
+        const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const notificationSocket = new WebSocket(
+            wsProtocol + '//' + window.location.host + '/ws/notifications/'
+        );
+
+        notificationSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            alert(`[${data.title}] ${data.message}`);
+        };
+
+        notificationSocket.onclose = function(e) {
+            console.error('Notification socket closed unexpectedly');
+        };
+        {% endif %}
+    </script>
+</body>
+</html>

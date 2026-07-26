@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ book.title }} - LibrarySys{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 4rem auto 0;">
+    <div  style="padding: 2.5rem; text-align: center;">
+        <div style="margin-bottom: 1.5rem; color: var(--danger); display: flex; justify-content: center;">
+            <div style="background-color: var(--danger-bg); width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+        </div>
+        
+        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">Delete Book</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.6;">
+            Are you sure you want to delete <strong style="color: var(--text-primary);">"{{ book.title }}"</strong>? This action cannot be undone and will remove it from the catalog permanently.
+        </p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-danger">Yes, Delete Book</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

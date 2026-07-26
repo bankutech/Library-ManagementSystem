@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory Audit - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="display: flex; justify-content: space-between; align-items: center;">
+    <h1 class="content-header">Inventory Audit</h1>
+    <div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="search-container" style="margin-bottom: 2rem;">
+    <form method="get" class="search-form" style="display: flex; gap: 1rem;">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search by Inventory ID, Title, ISBN..." class="input-field" style="flex: 1;">
+        <select name="status" class="input-field">
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Search</button>
+        {% if search_query or current_status %}
+            <a href="{% url 'admin_inventory_audit' %}" class="btn btn-secondary btn-clear">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Inventory ID</th>
+                <th>Book Details</th>
+                <th>Current Status</th>
+                <th style="text-align: right;">Mark Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for copy in copies %}
+            <tr>
+                <td><span style="font-family: monospace; background: var(--bg-app); padding: 0.25rem 0.5rem; border-radius: var(--radius-sm);">{{ copy.inventory_id }}</span></td>
+                <td>
+                    <a href="{% url 'book_detail' copy.book.pk %}" style="font-weight: 500; color: var(--primary);">{{ copy.book.title }}</a>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">ISBN: {{ copy.book.isbn }}</div>
+                </td>
+                <td>
+                    <span class="badge {% if copy.status == 'AVAILABLE' %}badge-green{% elif copy.status == 'CHECKED_OUT' %}badge-blue{% elif copy.status == 'MAINTENANCE' %}badge-orange{% else %}badge-red{% endif %}">
+                        {{ copy.get_status_display }}
+                    </span>
+                </td>
+                <td style="text-align: right;">
+                    <form method="post" action="{% url 'mark_copy_status' copy.pk %}" style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        {% csrf_token %}
+                        <select name="status" class="input-field" style="width: 140px; padding: 0.25rem 0.5rem; height: auto;">
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if copy.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.5rem;">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 2rem;">No copies found matching criteria.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" class="btn btn-secondary">Prev</a>
+        {% endif %}
+        <span class="btn btn-secondary pagination-current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}

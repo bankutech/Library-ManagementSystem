@@ -1,0 +1,67 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Django
+*.pyc
+db.sqlite3
+db.sqlite3-shm
+db.sqlite3-wal
+local_settings.py
+
+# Environment & secrets
+.env
+.env.*
+*.env
+
+# Media uploads
+media/
+
+# Static files (collected)
+staticfiles/
+collected_static/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Logs
+*.log
+celerybeat-schedule
+celerybeat.pid
+
+# Byte-compiled
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Migrations (optional – uncomment to exclude auto-migrations)
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# Backup files
+*.bak
+temp_views.py
+refactor_models.py
+check_formats.py
+generate_digital_books.py
+seed_users.py

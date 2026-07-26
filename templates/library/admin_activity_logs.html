@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}User Activity Logs - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="display: flex; justify-content: space-between; align-items: center;">
+    <h1 class="content-header">User Activity Logs</h1>
+    <div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="table-container" style="margin-top: 2rem;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Activity</th>
+                <th>Time</th>
+                <th>IP Address</th>
+                <th>User Agent</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>
+                    <div style="font-weight: 500; color: var(--text-primary);">{{ log.user.username }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ log.user.email }}</div>
+                </td>
+                <td>
+                    <span class="badge badge-gray">{{ log.action }}</span>
+                </td>
+                <td>{{ log.timestamp }}</td>
+                <td><span style="font-family: monospace; font-size: 0.85rem;">{{ log.ip_address|default:"N/A" }}</span></td>
+                <td>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ log.user_agent|default:'' }}">
+                        {{ log.user_agent|default:"N/A" }}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 2rem;">No activity logs found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary">Prev</a>
+        {% endif %}
+        <span class="btn btn-secondary pagination-current">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

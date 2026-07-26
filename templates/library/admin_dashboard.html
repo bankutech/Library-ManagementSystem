@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="display: flex; justify-content: space-between; align-items: center;">
+    <h1 class="content-header">Admin Dashboard</h1>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: flex-end;">
+        <a href="{% url 'admin_bulk_import' %}" class="btn btn-secondary">Bulk Import Books</a>
+        <a href="{% url 'admin_inventory_audit' %}" class="btn btn-secondary">Inventory Audit</a>
+        <a href="{% url 'admin_user_management' %}" class="btn btn-secondary">User Management</a>
+        <a href="{% url 'admin_activity_logs' %}" class="btn btn-secondary">Activity Logs</a>
+        <a href="{% url 'admin_export_csv' %}" class="btn btn-secondary">Export Data (CSV)</a>
+        <a href="{% url 'admin_overdue_report' %}" class="btn btn-secondary" style="background-color: var(--danger); color: white; border: none;">Overdue Report</a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+    <!-- Metric Cards -->
+    <div  style="padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid var(--primary);">
+        <div>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.25rem;">Total Books</p>
+            <h2 style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">{{ total_books }}</h2>
+        </div>
+    </div>
+    
+    <div  style="padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid var(--primary);">
+        <div>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.25rem;">Active Members</p>
+            <h2 style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">{{ active_members }}</h2>
+        </div>
+    </div>
+
+    <div  style="padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid var(--primary);">
+        <div>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.25rem;">Total Active Borrows</p>
+            <h2 style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">{{ active_borrows.count }}</h2>
+        </div>
+    </div>
+    
+    <div  style="padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid var(--danger);">
+        <div>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.25rem;">Overdue Books</p>
+            <h2 style="font-size: 2rem; font-weight: 700; color: var(--danger);">{{ overdue_count }}</h2>
+        </div>
+    </div>
+    
+    <div  style="padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-left: 4px solid var(--primary);">
+        <div>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 0.25rem;">Total Unpaid Fines</p>
+            <h2 style="font-size: 2rem; font-weight: 700; color: var(--text-primary);">${{ total_unpaid_fines|floatformat:2 }}</h2>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+    <!-- Chart -->
+    <div  style="padding: 1.5rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Borrowing Trends (Last 7 Days)</h2>
+        <canvas id="borrowChart" height="100"></canvas>
+    </div>
+    
+    <!-- Leaderboard -->
+    <div  style="padding: 1.5rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Most Active Readers</h2>
+        <ul style="list-style: none; padding: 0; margin: 0;">
+            {% for reader in leaderboard %}
+            <li style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">
+                <div>
+                    <span style="font-weight: 600;">{{ forloop.counter }}. {{ reader.username }}</span>
+                </div>
+                <span class="badge badge-gray">{{ reader.total_borrows }} borrows</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const ctx = document.getElementById('borrowChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ trend_labels|safe }},
+                datasets: [{
+                    label: 'Books Borrowed',
+                    data: {{ trend_data|safe }},
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    });
+</script>
+
+<h2 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem;">All Borrowed Books</h2>
+
+<div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Book</th>
+                    <th>Borrowed Date</th>
+                    <th>Due Date</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in active_borrows %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 500; color: var(--text-primary);">{{ record.student.username }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ record.student.email }}</div>
+                    </td>
+                    <td>
+                        <a href="{% url 'book_detail' record.book.pk %}" style="font-weight: 500; color: var(--primary);">{{ record.book.title }}</a>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">ISBN: {{ record.book.isbn }}</div>
+                    </td>
+                    <td>{{ record.borrow_date }}</td>
+                    <td>
+                        <span style="font-weight: 500; {% if record.due_date < today %}color: var(--danger);{% endif %}">
+                            {{ record.due_date }}
+                        </span>
+                        {% if record.due_date < today %}
+                            <span class="badge badge-red" style="margin-left: 0.5rem; font-size: 0.625rem;">OVERDUE</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        <form method="post" action="{% url 'book_return' record.book.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="admin_dashboard">
+                            <button type="submit" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Force Return</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                        No books are currently checked out.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+</div>
+
+<h2 style="font-size: 1.25rem; font-weight: 600; margin-top: 3rem; margin-bottom: 1.5rem; color: var(--danger);">Unpaid Fines (Returned Late)</h2>
+
+<div class="table-container">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Book</th>
+                <th>Fine Amount</th>
+                <th style="text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in unpaid_fines %}
+            <tr>
+                <td>
+                    <div style="font-weight: 500; color: var(--text-primary);">{{ record.student.username }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ record.student.email }}</div>
+                </td>
+                <td>
+                    <a href="{% url 'book_detail' record.book.pk %}" style="font-weight: 500; color: var(--primary);">{{ record.book.title }}</a>
+                </td>
+                <td>
+                    <span style="font-weight: 600; color: var(--danger);">${{ record.fine_amount|floatformat:2 }}</span>
+                </td>
+                <td style="text-align: right; display: flex; justify-content: flex-end; gap: 0.5rem;">
+                    <form method="post" action="{% url 'pay_fine' record.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background-color: var(--success-color);">Mark Paid</button>
+                    </form>
+                    <form method="post" action="{% url 'waive_fine' record.pk %}" onsubmit="return confirm('Are you sure you want to waive this fine?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Waive</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                    All fines have been settled.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

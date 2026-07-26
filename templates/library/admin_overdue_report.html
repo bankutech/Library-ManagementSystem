@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Overdue Books Report - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="display: flex; justify-content: space-between; align-items: center;">
+    <h1 class="content-header">Overdue Books Report</h1>
+    <div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="table-container" style="margin-top: 2rem;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Book</th>
+                <th>Borrowed Date</th>
+                <th>Due Date</th>
+                <th>Days Overdue</th>
+                <th style="text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in overdue_borrows %}
+            <tr>
+                <td>
+                    <div style="font-weight: 500; color: var(--text-primary);">{{ record.student.username }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ record.student.email }}</div>
+                </td>
+                <td>
+                    <a href="{% url 'book_detail' record.book.pk %}" style="font-weight: 500; color: var(--primary);">{{ record.book.title }}</a>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">Borrowed: {{ record.borrow_date }}</div>
+                </td>
+                <td>{{ record.borrow_date }}</td>
+                <td>
+                    <span style="font-weight: 600; color: var(--danger);">{{ record.due_date }}</span>
+                </td>
+                <td>
+                    <span class="badge badge-red">{{ record.days_overdue }} day{{ record.days_overdue|pluralize }}</span>
+                </td>
+                <td style="text-align: right;">
+                    <form method="post" action="{% url 'send_warning_email' record.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background-color: var(--danger); color: white; border: none;">Send Warning Email</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem; opacity: 0.5;"><path d="M22 11.08V12a10.08 10.08 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    <p>No overdue books found! Excellent.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

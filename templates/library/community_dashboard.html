@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Community - LibrarySys{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <h1 style="font-size: 2.25rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 2rem;">Community Dashboard</h1>
+
+    <div class="grid-2-col">
+        <!-- Upcoming Events -->
+        <section style="background-color: var(--bg-app); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 2rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary);">📅 Upcoming Events</h2>
+            {% if events %}
+                <ul style="list-style: none; padding: 0;">
+                {% for event in events %}
+                    <li style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+                        <h3 style="font-size: 1rem; font-weight: 600;">{{ event.title }}</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">{{ event.date|date:"F j, Y, P" }} - {{ event.location }}</p>
+                        <p style="font-size: 0.875rem;">{{ event.description|truncatewords:20 }}</p>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color: var(--text-secondary);">No upcoming events.</p>
+            {% endif %}
+        </section>
+
+        <!-- Active Polls -->
+        <section style="background-color: var(--bg-app); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 2rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary);">📊 Active Polls</h2>
+            {% if polls %}
+                <ul style="list-style: none; padding: 0;">
+                {% for poll in polls %}
+                    <li style="margin-bottom: 1rem;">
+                        <h3 style="font-size: 1rem; font-weight: 600;">{{ poll.question }}</h3>
+                        {% if poll.id in user_voted_poll_ids %}
+                            <p style="font-size: 0.875rem; color: var(--success); margin-top: 0.5rem;">✅ You have voted on this poll.</p>
+                        {% else %}
+                            <p style="font-size: 0.875rem; color: var(--text-secondary);">Vote now to have your say!</p>
+                            <form action="{% url 'vote_poll' poll.id %}" method="post" style="margin-top: 0.5rem; display: flex; gap: 0.5rem;">
+                                {% csrf_token %}
+                                <input type="text" name="option_text" class="input-field" placeholder="Enter your vote..." required style="padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-element); color: var(--text-primary);">
+                                <button type="submit" class="btn btn-secondary">Vote</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p style="color: var(--text-secondary);">No active polls.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- Book Clubs -->
+    <section style="background-color: var(--bg-app); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 2rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--primary);">📚 Book Clubs</h2>
+        {% if book_clubs %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
+            {% for club in book_clubs %}
+                <div style="border: 1px solid var(--border-color); padding: 1rem; border-radius: var(--radius-sm);">
+                    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">{{ club.name }}</h3>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">{{ club.description|truncatewords:15 }}</p>
+                    {% if club.id in user_club_ids %}
+                        <button class="btn btn-outline" style="width: 100%;" disabled>Joined</button>
+                    {% else %}
+                        <form action="{% url 'join_book_club' club.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary" style="width: 100%;">Join Club</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: var(--text-secondary);">No active book clubs.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

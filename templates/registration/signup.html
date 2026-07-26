@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - LibrarySys{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 4rem auto 0;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Create an Account</h1>
+        <p style="color: var(--text-secondary); font-size: 0.875rem;">Join the library to borrow books.</p>
+    </div>
+
+    <div  style="padding: 2rem;">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="input-group">
+                    <label for="{{ field.id_for_label }}" class="input-label">{{ field.label }}</label>
+                    <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" id="{{ field.id_for_label }}" class="input-field" required>
+                    
+                    {% if field.errors %}
+                        <div style="color: var(--danger); font-size: 0.75rem; font-weight: 500; margin-top: 0.25rem;">
+                            {{ field.errors|striptags }}
+                        </div>
+                    {% endif %}
+                    
+                    {% if field.help_text %}
+                        <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">{{ field.help_text|safe }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; justify-content: center;">Sign Up</button>
+        </form>
+        
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--text-secondary);">
+            Already have an account? <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 500;">Log in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

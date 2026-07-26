@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}My Notifications - LibrarySys{% endblock %}
+
+{% block content %}
+<div  style="margin-bottom: 2rem;">
+    <h1 class="content-header">My Notifications</h1>
+</div>
+
+<div  style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+    {% if notifications %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for notif in notifications %}
+                <div style="padding: 1.5rem; border: 1px solid {% if notif.is_read %}var(--border-color){% else %}var(--primary){% endif %}; border-radius: var(--radius-md); background-color: {% if notif.is_read %}transparent{% else %}rgba(var(--brand-color-rgb), 0.05){% endif %}; display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary);">
+                            {{ notif.title }}
+                            {% if not notif.is_read %}
+                                <span class="badge badge-warning" style="margin-left: 0.5rem; font-size: 0.75rem;">New</span>
+                            {% endif %}
+                        </h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 0.5rem; line-height: 1.5;">{{ notif.message }}</p>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">{{ notif.created_at|timesince }} ago</p>
+                        {% if notif.link %}
+                            <a href="{{ notif.link }}" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">View Details</a>
+                        {% endif %}
+                    </div>
+                    {% if not notif.is_read %}
+                        <form method="post" action="{% url 'mark_notification_read' notif.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Mark Read</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 3rem 0;">
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">You have no notifications.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

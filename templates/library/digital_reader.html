@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Reading {{ book.title }} - LibrarySys{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1 class="content-header" style="margin-bottom: 0.25rem;">{{ book.title }}</h1>
+        <p style="color: var(--text-secondary);">by {{ book.author }}</p>
+    </div>
+    <a href="{% url 'my_books' %}" class="btn btn-secondary">Back to My Books</a>
+</div>
+
+<div class="card" style="padding: 2rem; min-height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+    {% if digital_format %}
+        {% if digital_format.format_type == 'PDF' %}
+            <div style="width: 100%; display: flex; justify-content: flex-end; margin-bottom: 1rem; gap: 0.5rem; align-items: center;">
+                <label for="bookmark-page" style="font-size: 0.875rem; color: var(--text-secondary);">Bookmark Page:</label>
+                <input type="number" id="bookmark-page" min="1" class="input-field" style="width: 80px; padding: 0.25rem 0.5rem; font-size: 0.875rem;">
+                <button id="save-bookmark" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">Save</button>
+            </div>
+            <iframe id="pdf-frame" data-base-src="{{ digital_format.file.url }}" width="100%" height="800px" style="border: none; border-radius: var(--radius-sm);"></iframe>
+            
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const bookId = '{{ book.id }}';
+                    const iframe = document.getElementById('pdf-frame');
+                    const baseSrc = iframe.getAttribute('data-base-src');
+                    const savedPage = localStorage.getItem(`book_${bookId}_bookmark`);
+                    const bookmarkInput = document.getElementById('bookmark-page');
+                    
+                    if (savedPage) {
+                        iframe.src = `${baseSrc}#page=${savedPage}`;
+                        bookmarkInput.value = savedPage;
+                    } else {
+                        iframe.src = baseSrc;
+                    }
+                    
+                    document.getElementById('save-bookmark').addEventListener('click', () => {
+                        const page = bookmarkInput.value;
+                        if (page) {
+                            localStorage.setItem(`book_${bookId}_bookmark`, page);
+                            iframe.src = `${baseSrc}#page=${page}`;
+                            alert(`Bookmarked page ${page}!`);
+                        }
+                    });
+                });
+            </script>
+        {% else %}
+            <div style="background-color: var(--bg-subtle); padding: 3rem; border-radius: var(--radius-md); max-width: 500px; width: 100%;">
+                <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--primary);">📚</div>
+                <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Download Available</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">This book is available as an {{ digital_format.format_type }} file.</p>
+                <a href="{{ digital_format.file.url }}" class="btn btn-primary" download>Download Book</a>
+            </div>
+        {% endif %}
+    {% else %}
+        <div style="background-color: var(--bg-subtle); padding: 3rem; border-radius: var(--radius-md); max-width: 500px; width: 100%;">
+            <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--text-muted);">📄</div>
+            <h3 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">Digital File Unavailable</h3>
+            <p style="color: var(--text-secondary);">The digital file for this book has not been uploaded to the archive yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

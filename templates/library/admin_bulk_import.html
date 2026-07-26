@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Import - Admin - LibrarySys{% endblock %}
+
+{% block content %}
+<div class="card" style="padding: 2.5rem; max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.025em;">Bulk Import Catalog</h1>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div style="background-color: var(--bg-app); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem;">
+        <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">CSV Format Requirements</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Your CSV file must include a header row with the following exact column names:</p>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            <span class="badge" style="background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color);">title (required)</span>
+            <span class="badge" style="background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color);">author (required)</span>
+            <span class="badge" style="background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color);">isbn (required, 10 or 13 digits)</span>
+            <span class="badge" style="background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color);">publication_date (YYYY-MM-DD)</span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Books with existing ISBNs will be skipped to prevent duplicates.</p>
+    </div>
+
+    {% if preview_data %}
+    <div style="background-color: var(--bg-app); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem; overflow-x: auto;">
+        <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">Preview Import Data</h3>
+        <table class="data-table" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--border-subtle);">
+                    <th style="padding: 0.75rem;">Title</th>
+                    <th style="padding: 0.75rem;">Author</th>
+                    <th style="padding: 0.75rem;">ISBN</th>
+                    <th style="padding: 0.75rem;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in preview_data %}
+                <tr style="border-bottom: 1px solid var(--border-subtle);">
+                    <td style="padding: 0.75rem;">{{ row.title }}</td>
+                    <td style="padding: 0.75rem;">{{ row.author }}</td>
+                    <td style="padding: 0.75rem;">{{ row.isbn }}</td>
+                    <td style="padding: 0.75rem;">
+                        {% if row.status == 'Ready' %}
+                            <span style="color: #4ade80;">{{ row.status }}</span>
+                        {% else %}
+                            <span style="color: #ef4444;">{{ row.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <form method="post" style="display: flex; gap: 1rem;">
+        {% csrf_token %}
+        <input type="hidden" name="confirm_import" value="1">
+        <a href="{% url 'admin_bulk_import' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary" style="flex: 1;">Confirm & Import Books</button>
+    </form>
+
+    {% else %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="csv_file" class="form-label">Upload CSV File</label>
+            <input type="file" name="csv_file" id="csv_file" accept=".csv" class="input-field" required>
+        </div>
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Upload & Preview Data</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
