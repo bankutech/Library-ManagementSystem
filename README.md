@@ -1,3 +1,6 @@
+# Library-ManagementSystem
+
+## Overview
 <div align="center">
 
 <img src="https://img.shields.io/badge/Django-6.0.7-092E20?style=for-the-badge&logo=django&logoColor=white">
@@ -9,7 +12,7 @@
 
 <br /><br />
 
-# 📚 LibrarySys — Modern Library Management System
+#  LibrarySys — Modern Library Management System
 
 **A full-featured, production-ready Library Management System built with Django. Dark mode. Real-time notifications. Digital reader. Social login. Stripe payments.**
 
@@ -19,45 +22,45 @@
 
 ---
 
-## ✨ Features
+##  Features
 
-### 👤 For Students / Members
+###  For Students / Members
 | Feature | Details |
 |---|---|
-| 📖 **Book Catalog** | Advanced multi-word search across title, author, tags, and ISBN. Filter by category, author, publication year, and tag. |
-| 🔖 **Borrow & Return** | Borrow up to 3 books at once. Automated 7-day due dates, 2 renewals allowed. |
-| 📲 **Digital Reader** | Read PDF/EPUB books directly in the browser with `localStorage` bookmarking. |
+|  **Book Catalog** | Advanced multi-word search across title, author, tags, and ISBN. Filter by category, author, publication year, and tag. |
+|  **Borrow & Return** | Borrow up to 3 books at once. Automated 7-day due dates, 2 renewals allowed. |
+|  **Digital Reader** | Read PDF/EPUB books directly in the browser with `localStorage` bookmarking. |
 | ⏳ **Smart Waitlists** | Join a book's waitlist; get automatically notified when a copy is returned. |
-| 🔔 **Real-time Notifications** | Live WebSocket push alerts — no page reload needed. |
-| 💳 **Pay Fines Online** | Securely pay overdue fines via Stripe Checkout. |
-| 📝 **Reading Lists** | Create public/private curated reading lists and share them with the community. |
-| 🏆 **Gamification** | Reading streaks, badges, and a community leaderboard. |
-| 🌐 **Social Login** | One-click sign-in with Google or GitHub via OAuth2. |
+|  **Real-time Notifications** | Live WebSocket push alerts — no page reload needed. |
+|  **Pay Fines Online** | Securely pay overdue fines via Stripe Checkout. |
+|  **Reading Lists** | Create public/private curated reading lists and share them with the community. |
+|  **Gamification** | Reading streaks, badges, and a community leaderboard. |
+|  **Social Login** | One-click sign-in with Google or GitHub via OAuth2. |
 
-### 🛡️ For Admins / Staff
+### ️ For Admins / Staff
 | Feature | Details |
 |---|---|
-| 📊 **Analytics Dashboard** | Live borrowing trend chart (Chart.js), active borrows, overdue count, unpaid fines totals. |
-| 📥 **Bulk CSV Import** | Upload a CSV to preview and batch-import hundreds of books at once. |
-| 🚨 **Overdue Report** | Full list of overdue borrows with one-click warning email dispatch. |
-| 🗃️ **Inventory Audit** | Search and manage every physical book copy by status (Available, Checked Out, Lost, etc.). |
-| 👥 **User Management** | View all users, delete accounts, or toggle suspension for a user. |
-| 🏷️ **Barcode Printing** | Print shelf barcode labels for any book in the system. |
-| 📤 **CSV Export** | Export the full borrow history to CSV for external reporting. |
-| 💸 **Fine Management** | Waive or mark fines as paid directly from the admin dashboard. |
+|  **Analytics Dashboard** | Live borrowing trend chart (Chart.js), active borrows, overdue count, unpaid fines totals. |
+|  **Bulk CSV Import** | Upload a CSV to preview and batch-import hundreds of books at once. |
+|  **Overdue Report** | Full list of overdue borrows with one-click warning email dispatch. |
+| ️ **Inventory Audit** | Search and manage every physical book copy by status (Available, Checked Out, Lost, etc.). |
+|  **User Management** | View all users, delete accounts, or toggle suspension for a user. |
+| ️ **Barcode Printing** | Print shelf barcode labels for any book in the system. |
+|  **CSV Export** | Export the full borrow history to CSV for external reporting. |
+|  **Fine Management** | Waive or mark fines as paid directly from the admin dashboard. |
 
-### 🎨 UI / Accessibility
+###  UI / Accessibility
 | Feature | Details |
 |---|---|
-| 🌑 **God Mode (Dark UI)** | Premium dark theme with neon accents, glassmorphism, and micro-animations. |
-| 🖨️ **E-Ink Mode** | Toggle a 100% grayscale, animation-free Kindle-like reading experience. |
-| ♿ **Dyslexia Mode** | High-contrast black/white palette with a dyslexia-friendly font and wide letter spacing. |
-| 📱 **Fully Responsive** | Mobile-first layouts with a collapsible sidebar and stacked card tables on small screens. |
-| 📌 **Pinnable Sidebar** | Users can pin their favourite nav items for instant access. |
+|  **God Mode (Dark UI)** | Premium dark theme with neon accents, glassmorphism, and micro-animations. |
+| ️ **E-Ink Mode** | Toggle a 100% grayscale, animation-free Kindle-like reading experience. |
+|  **Dyslexia Mode** | High-contrast black/white palette with a dyslexia-friendly font and wide letter spacing. |
+|  **Fully Responsive** | Mobile-first layouts with a collapsible sidebar and stacked card tables on small screens. |
+|  **Pinnable Sidebar** | Users can pin their favourite nav items for instant access. |
 
 ---
 
-## 🖼️ UI Highlights
+## ️ UI Highlights
 
 > The application features a premium **"God Mode"** dark interface with neon cyan accents, glassmorphism cards, and smooth hover animations.
 
@@ -67,7 +70,7 @@
 
 ---
 
-## 🛠️ Technology Stack
+## ️ Technology Stack
 
 | Layer | Technology |
 |---|---|
@@ -86,7 +89,7 @@
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Prerequisites
 - Python 3.10+
@@ -181,7 +184,7 @@ Open your browser: **http://127.0.0.1:8000/**
 
 ---
 
-## 🔑 Social Login Setup (Google & GitHub)
+##  Social Login Setup (Google & GitHub)
 
 To enable the OAuth "Sign in with Google / GitHub" buttons, you need to configure the credentials in the **Django Admin** panel.
 
@@ -196,7 +199,7 @@ To enable the OAuth "Sign in with Google / GitHub" buttons, you need to configur
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 The project includes **9 automated tests** covering all core business logic:
 
@@ -218,7 +221,7 @@ python manage.py test library --verbosity=2
 
 ---
 
-## 🌐 REST API
+##  REST API
 
 A full REST API is available at `/api/`. Authenticated endpoints use session auth or token auth (DRF).
 
@@ -233,7 +236,7 @@ Rate limiting is enforced: `100/day` for anonymous, `1000/day` for authenticated
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 lively-franklin/
@@ -269,7 +272,7 @@ lively-franklin/
 
 ---
 
-## 🔒 Security
+##  Security
 
 - **CSRF protection** on all state-changing endpoints.
 - **Rate limiting** via DRF throttles on all API endpoints.
@@ -281,7 +284,7 @@ lively-franklin/
 
 ---
 
-## 🗺️ Roadmap
+## ️ Roadmap
 
 - [ ] PostgreSQL production deployment guide
 - [ ] Docker + Docker Compose setup
@@ -291,7 +294,7 @@ lively-franklin/
 
 ---
 
-## 📄 License
+##  License
 
 This project is open-source and available under the [MIT License](LICENSE).
 
@@ -299,6 +302,12 @@ This project is open-source and available under the [MIT License](LICENSE).
 
 <div align="center">
 
-Built with ❤️ using Django · Daphne · Channels · Stripe · Allauth
+Built with ️ using Django · Daphne · Channels · Stripe · Allauth
 
 </div>
+
+## Getting Started
+Please refer to the source files for specific installation and usage instructions. Ensure that your local environment meets the standard requirements for the associated technologies.
+
+## Project Structure
+This project is organized into standard directories. Key configuration files and primary source code are located in the root directory.
